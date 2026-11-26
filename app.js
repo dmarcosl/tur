@@ -22,7 +22,7 @@ const messages = {
     fixedUnit: "€/mes",
     variableFootnote: "El término variable se expresa por kilovatio hora.",
     fixedFootnote: "El término fijo se expresa por cliente y mes.",
-    chartInteractionHint: "Arrastra los tiradores del preview para elegir fechas; mueve el cursor por el gráfico para comparar las tres tarifas.",
+    chartInteractionHint: "Arrastra el minimapa para elegir fechas, mueve la selección para recorrer el histórico y usa el cursor para comparar las tarifas.",
     historyNote: "La serie de la CNMC es mensual hasta septiembre de 2021. TUR.3 aparece desde octubre de 2021. Las líneas conectan los valores de cada revisión; la trayectoria entre puntos es orientativa.",
     selectedRangeLabel: "Periodo visible",
     fullRange: "Histórico completo",
@@ -77,7 +77,7 @@ const messages = {
     fixedUnit: "€/month",
     variableFootnote: "The variable charge is shown per kilowatt hour.",
     fixedFootnote: "The fixed charge is shown per customer and month.",
-    chartInteractionHint: "Drag the preview handles to choose dates; move across the chart to compare all three tariffs.",
+    chartInteractionHint: "Drag the minimap to choose dates, move the selection to pan through history, and hover over the chart to compare tariffs.",
     historyNote: "The CNMC series is monthly through September 2021. TUR.3 starts in October 2021. Lines connect values at each revision; the path between points is illustrative.",
     selectedRangeLabel: "Visible period",
     fullRange: "Full history",
@@ -120,7 +120,7 @@ let dataset;
 let visibleTariffs = new Set(tariffOrder);
 const chartRanges = new Map();
 const rangeSliderMax = 1000;
-const minimumRangeSpan = 5;
+const minimumRangeSpan = 8;
 
 function getInitialLanguage() {
   try {
@@ -571,11 +571,144 @@ function pointsInRange(points, minTime, maxTime) {
   ];
 }
 
+let activeRangeDrag = null;
+
+function rangeValueFromPointer(svg, event) {
+  const matrix = svg.getScreenCTM();
+  if (!matrix) return null;
+  const point = svg.createSVGPoint();
+  point.x = event.clientX;
+  point.y = event.clientY;
+  const local = point.matrixTransform(matrix.inverse());
+  const left = 76;
+  const right = 980;
+  const fraction = Math.max(0, Math.min(1, (local.x - left) / (right - left)));
+  return fraction * rangeSliderMax;
+}
+
+function updateChartRange(svgId, range, focusHandle = null) {
+  chartRanges.set(svgId, range);
+  renderCharts();
+  if (focusHandle) {
+    requestAnimationFrame(() => {
+      document.querySelector(`[data-chart-range-handle="${svgId}:${focusHandle}"]`)?.focus({ preventScroll: true });
+    });
+  }
+}
+
+function handleRangeHandleKeydown(event) {
+  const handle = event.currentTarget.dataset.rangeHandle;
+  const svgId = event.currentTarget.dataset.chartId;
+  const range = { ...chartRange(svgId) };
+  const lower = handle === "start" ? 0 : range.start + minimumRangeSpan;
+  const upper = handle === "start" ? range.end - minimumRangeSpan : rangeSliderMax;
+  let value = range[handle];
+  const step = event.shiftKey ? 10 : 1;
+  if (event.key === "ArrowLeft" || event.key === "ArrowDown") value -= step;
+  else if (event.key === "ArrowRight" || event.key === "ArrowUp") value += step;
+  else if (event.key === "PageDown") value -= 50;
+  else if (event.key === "PageUp") value += 50;
+  else if (event.key === "Home") value = lower;
+  else if (event.key === "End") value = upper;
+  else return;
+  event.preventDefault();
+  range[handle] = Math.max(lower, Math.min(upper, value));
+  updateChartRange(svgId, range, handle);
+}
+
+function makeRangeHandle(svgId, handle, x, range, selectedDates, height) {
+  const isStart = handle === "start";
+  const labelKey = isStart ? "rangeStartLabel" : "rangeEndLabel";
+  const valueTime = isStart ? selectedDates.min : selectedDates.max;
+  const lower = isStart ? 0 : range.start + minimumRangeSpan;
+  const upper = isStart ? range.end - minimumRangeSpan : rangeSliderMax;
+  const rect = createSvgElement("rect", {
+    class: `overview-handle overview-handle-${handle}`,
+    x: x - 5,
+    y: 1,
+    width: 10,
+    height: height - 2,
+    rx: 2,
+    role: "slider",
+    tabindex: "0",
+    "aria-orientation": "horizontal",
+    "aria-label": currentMessages()[labelKey],
+    "aria-valuemin": lower,
+    "aria-valuemax": upper,
+    "aria-valuenow": range[handle],
+    "aria-valuetext": formatRangeDate(valueTime),
+    "data-chart-range-handle": `${svgId}:${handle}`,
+    "data-chart-id": svgId,
+    "data-range-handle": handle,
+  });
+  rect.addEventListener("keydown", handleRangeHandleKeydown);
+  return rect;
+}
+
+function startRangeDrag(svgId, svg, event, range) {
+  if (event.pointerType === "mouse" && event.button !== 0) return;
+  const value = rangeValueFromPointer(svg, event);
+  if (value === null) return;
+  const scale = (x) => 76 + (x / rangeSliderMax) * (980 - 76);
+  const startX = scale(range.start);
+  const endX = scale(range.end);
+  const handleThreshold = Math.min(15, Math.max(4, (endX - startX) / 2));
+  const point = svg.createSVGPoint();
+  point.x = event.clientX;
+  point.y = event.clientY;
+  const matrix = svg.getScreenCTM();
+  if (!matrix) return;
+  const local = point.matrixTransform(matrix.inverse());
+  const nearStart = Math.abs(local.x - startX) <= handleThreshold;
+  const nearEnd = Math.abs(local.x - endX) <= handleThreshold;
+  let mode;
+  if (nearStart) mode = "start";
+  else if (nearEnd) mode = "end";
+  else if (range.start === 0 && range.end === rangeSliderMax) mode = "select";
+  else if (value > range.start && value < range.end) mode = "pan";
+  else mode = "select";
+  activeRangeDrag = {
+    svgId,
+    pointerId: event.pointerId,
+    mode,
+    anchor: value,
+    initial: { ...range },
+  };
+  svg.setPointerCapture(event.pointerId);
+  event.preventDefault();
+}
+
+function updateRangeFromPointer(value) {
+  if (!activeRangeDrag) return;
+  const { svgId, mode, anchor, initial } = activeRangeDrag;
+  const range = { ...initial };
+  if (mode === "start") {
+    range.start = Math.max(0, Math.min(range.end - minimumRangeSpan, Math.round(value)));
+  } else if (mode === "end") {
+    range.end = Math.min(rangeSliderMax, Math.max(range.start + minimumRangeSpan, Math.round(value)));
+  } else if (mode === "pan") {
+    const width = initial.end - initial.start;
+    range.start = Math.max(0, Math.min(rangeSliderMax - width, initial.start + Math.round(value - anchor)));
+    range.end = range.start + width;
+  } else {
+    const current = Math.round(value);
+    range.start = Math.min(anchor, current);
+    range.end = Math.max(anchor, current);
+    if (range.end - range.start < minimumRangeSpan) {
+      if (current >= anchor) range.end = Math.min(rangeSliderMax, range.start + minimumRangeSpan);
+      else range.start = Math.max(0, range.end - minimumRangeSpan);
+    }
+  }
+  if (range.start !== initial.start || range.end !== initial.end) {
+    chartRanges.set(svgId, range);
+    renderCharts();
+  }
+}
+
 function renderRangeNavigator(svgId, series, domain, selectedDates, range) {
   const svg = document.getElementById(`${svgId}-overview`);
   const label = document.getElementById(`${svgId}-range-label`);
-  const control = document.querySelector(`[data-chart-range-control="${svgId}"]`);
-  if (!svg || !control) return;
+  if (!svg) return;
   svg.replaceChildren();
 
   const width = 1000;
@@ -592,7 +725,7 @@ function renderRangeNavigator(svgId, series, domain, selectedDates, range) {
   const y = (value) => bottom - (value / scale.top) * plotHeight;
 
   for (const tariff of tariffOrder) {
-    const points = changedPoints(series.get(tariff) || []);
+    const points = series.get(tariff) || [];
     if (!points.length) continue;
     const color = getComputedStyle(root).getPropertyValue(paletteKeys[tariff]).trim();
     const path = points.map((point, index) => {
@@ -612,16 +745,25 @@ function renderRangeNavigator(svgId, series, domain, selectedDates, range) {
     createSvgElement("rect", { class: "overview-mask", x: left, y: 0, width: Math.max(selectedLeft - left, 0), height }),
     createSvgElement("rect", { class: "overview-mask", x: selectedRight, y: 0, width: Math.max(right - selectedRight, 0), height }),
     createSvgElement("rect", { class: "overview-window", x: selectedLeft, y: 1, width: Math.max(selectedRight - selectedLeft, 1), height: height - 2 }),
+    makeRangeHandle(svgId, "start", selectedLeft, range, selectedDates, height),
+    makeRangeHandle(svgId, "end", selectedRight, range, selectedDates, height),
   );
-
-  control.style.setProperty("--range-start", `${range.start / rangeSliderMax * 100}%`);
-  control.style.setProperty("--range-end", `${range.end / rangeSliderMax * 100}%`);
-  for (const input of control.querySelectorAll("input[type=range]")) {
-    input.value = String(range[input.dataset.rangeHandle]);
-  }
   if (label) label.textContent = `${formatRangeDate(selectedDates.min)} – ${formatRangeDate(selectedDates.max)}`;
   const reset = document.querySelector(`[data-range-reset="${svgId}"]`);
   if (reset) reset.disabled = range.start === 0 && range.end === rangeSliderMax;
+
+  svg.onpointerdown = (event) => startRangeDrag(svgId, svg, event, range);
+  svg.onpointermove = (event) => {
+    if (!activeRangeDrag || activeRangeDrag.svgId !== svgId || activeRangeDrag.pointerId !== event.pointerId) return;
+    const value = rangeValueFromPointer(svg, event);
+    if (value !== null) updateRangeFromPointer(value);
+  };
+  svg.onpointerup = (event) => {
+    if (activeRangeDrag?.svgId !== svgId || activeRangeDrag.pointerId !== event.pointerId) return;
+    activeRangeDrag = null;
+    if (svg.hasPointerCapture(event.pointerId)) svg.releasePointerCapture(event.pointerId);
+  };
+  svg.onpointercancel = () => { activeRangeDrag = null; };
 }
 
 function renderLegend(targetId) {
@@ -661,7 +803,7 @@ function renderChart(svgId, legendId, series, unit, descriptionKey, valueFormatt
   const { min, max } = selectedChartDates(domain, range);
   const allValues = [...series.entries()]
     .filter(([tariff]) => visibleTariffs.has(tariff))
-    .flatMap(([, points]) => pointsInRange(changedPoints(points), min, max).map((point) => point.value));
+    .flatMap(([, points]) => pointsInRange(points, min, max).map((point) => point.value));
   const chartTitle = language === "es"
     ? (unit === "€/kWh" ? "Evolución del término variable" : "Evolución del término fijo")
     : (unit === "€/kWh" ? "Variable charge over time" : "Fixed charge over time");
@@ -712,7 +854,7 @@ function renderChart(svgId, legendId, series, unit, descriptionKey, valueFormatt
 
   for (const tariff of tariffOrder) {
     if (!visibleTariffs.has(tariff)) continue;
-    const points = changedPoints(series.get(tariff) || []);
+    const points = series.get(tariff) || [];
     if (!points.length) continue;
     const plotPoints = pointsInRange(points, min, max);
     const colorName = paletteKeys[tariff];
@@ -727,7 +869,7 @@ function renderChart(svgId, legendId, series, unit, descriptionKey, valueFormatt
     svg.append(path);
 
     const pointGroup = createSvgElement("g");
-    for (const point of points) {
+    for (const point of changedPoints(points)) {
       const pointTime = periodTime(point.period, point.precision);
       if (pointTime < min || pointTime > max) continue;
       const pointDate = formatPeriod(point.period, point.precision, point.precision === "day");
@@ -764,16 +906,7 @@ function renderChart(svgId, legendId, series, unit, descriptionKey, valueFormatt
       };
       hitTarget.addEventListener("focus", showOnFocus);
       hitTarget.addEventListener("blur", hideChartTooltip);
-
-      const circle = createSvgElement("circle", {
-        class: "series-point",
-        cx,
-        cy,
-        r: 3.2,
-        "aria-hidden": "true",
-        style: `--series-color: ${color}`,
-      });
-      pointGroup.append(hitTarget, circle);
+      pointGroup.append(hitTarget);
     }
     svg.append(pointGroup);
   }
@@ -818,19 +951,6 @@ function renderChart(svgId, legendId, series, unit, descriptionKey, valueFormatt
   renderLegend(legendId);
 }
 
-function handleChartRangeInput(event) {
-  const svgId = event.currentTarget.dataset.chartRange;
-  const range = { ...chartRange(svgId) };
-  const value = Number(event.currentTarget.value);
-  if (event.currentTarget.dataset.rangeHandle === "start") {
-    range.start = Math.min(value, range.end - minimumRangeSpan);
-  } else {
-    range.end = Math.max(value, range.start + minimumRangeSpan);
-  }
-  chartRanges.set(svgId, range);
-  renderCharts();
-}
-
 function resetChartRange(event) {
   chartRanges.set(event.currentTarget.dataset.rangeReset, { start: 0, end: rangeSliderMax });
   renderCharts();
@@ -864,9 +984,6 @@ async function loadData() {
 
 document.querySelectorAll("[data-language]").forEach((button) => {
   button.addEventListener("click", () => setLanguage(button.dataset.language));
-});
-document.querySelectorAll("[data-chart-range]").forEach((input) => {
-  input.addEventListener("input", handleChartRangeInput);
 });
 document.querySelectorAll("[data-range-reset]").forEach((button) => {
   button.addEventListener("click", resetChartRange);
