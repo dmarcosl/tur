@@ -22,8 +22,13 @@ const messages = {
     fixedUnit: "€/mes",
     variableFootnote: "El término variable se expresa por kilovatio hora.",
     fixedFootnote: "El término fijo se expresa por cliente y mes.",
-    chartInteractionHint: "Mueve el cursor por el gráfico o enfoca un punto para comparar las tres tarifas.",
-    historyNote: "La serie de la CNMC es mensual hasta septiembre de 2021. TUR.3 aparece desde octubre de 2021. Las líneas muestran los precios por periodos, no una variación diaria.",
+    chartInteractionHint: "Arrastra los tiradores del preview para elegir fechas; mueve el cursor por el gráfico para comparar las tres tarifas.",
+    historyNote: "La serie de la CNMC es mensual hasta septiembre de 2021. TUR.3 aparece desde octubre de 2021. Las líneas conectan los valores de cada revisión; la trayectoria entre puntos es orientativa.",
+    selectedRangeLabel: "Periodo visible",
+    fullRange: "Histórico completo",
+    rangeStartLabel: "Inicio del periodo visible",
+    rangeEndLabel: "Fin del periodo visible",
+    rangeNavigatorLabel: "Selector del rango del gráfico",
     footerDescriptor: "Fuentes oficiales, precios regulados",
     attribution: "Serie histórica adaptada de datos de la CNMC, enero de 2009–septiembre de 2021",
     cnmcSourceLink: "datos de la CNMC",
@@ -72,8 +77,13 @@ const messages = {
     fixedUnit: "€/month",
     variableFootnote: "The variable charge is shown per kilowatt hour.",
     fixedFootnote: "The fixed charge is shown per customer and month.",
-    chartInteractionHint: "Move across the chart or focus a point to compare all three tariffs.",
-    historyNote: "The CNMC series is monthly through September 2021. TUR.3 starts in October 2021. The step lines show prices by effective period, not daily changes.",
+    chartInteractionHint: "Drag the preview handles to choose dates; move across the chart to compare all three tariffs.",
+    historyNote: "The CNMC series is monthly through September 2021. TUR.3 starts in October 2021. Lines connect values at each revision; the path between points is illustrative.",
+    selectedRangeLabel: "Visible period",
+    fullRange: "Full history",
+    rangeStartLabel: "Visible period start",
+    rangeEndLabel: "Visible period end",
+    rangeNavigatorLabel: "Chart range selector",
     footerDescriptor: "Official sources, regulated prices",
     attribution: "Adapted historical series based on CNMC data, January 2009–September 2021",
     cnmcSourceLink: "CNMC dataset",
@@ -108,6 +118,9 @@ const numberFormatters = new Map();
 let language = getInitialLanguage();
 let dataset;
 let visibleTariffs = new Set(tariffOrder);
+const chartRanges = new Map();
+const rangeSliderMax = 1000;
+const minimumRangeSpan = 5;
 
 function getInitialLanguage() {
   try {
@@ -461,13 +474,154 @@ function getChartDates(series) {
   return { min: Math.min(...times), max: Math.max(...times) };
 }
 
-function yearTicks(minTime, maxTime) {
-  const first = new Date(minTime).getUTCFullYear();
-  const last = new Date(maxTime).getUTCFullYear();
-  const years = [first];
-  for (let year = first + 3; year < last; year += 3) years.push(year);
-  if (last !== first) years.push(last);
-  return years;
+function chartRange(svgId) {
+  if (!chartRanges.has(svgId)) chartRanges.set(svgId, { start: 0, end: rangeSliderMax });
+  return chartRanges.get(svgId);
+}
+
+function selectedChartDates(domain, range) {
+  const span = Math.max(domain.max - domain.min, 1);
+  return {
+    min: domain.min + (range.start / rangeSliderMax) * span,
+    max: domain.min + (range.end / rangeSliderMax) * span,
+  };
+}
+
+function formatRangeDate(time) {
+  return new Intl.DateTimeFormat(locale(), {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(time));
+}
+
+function formatAxisDate(time, includeMonth = false) {
+  if (!includeMonth) return String(new Date(time).getUTCFullYear());
+  return new Intl.DateTimeFormat(locale(), {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(time));
+}
+
+function chartTimeTicks(minTime, maxTime) {
+  const year = (time) => new Date(time).getUTCFullYear();
+  const years = (maxTime - minTime) / (365.25 * 24 * 60 * 60 * 1000);
+  const ticks = [{ time: minTime, label: formatAxisDate(minTime, years <= 8), anchor: "start" }];
+  if (years > 8) {
+    for (let current = year(minTime) + 3; current < year(maxTime); current += 3) {
+      ticks.push({ time: Date.UTC(current, 0, 1), label: String(current), anchor: "middle" });
+    }
+  } else if (years > 2) {
+    const interval = Math.max(1, Math.ceil(years / 6));
+    for (let current = year(minTime) + interval; current < year(maxTime); current += interval) {
+      ticks.push({ time: Date.UTC(current, 0, 1), label: String(current), anchor: "middle" });
+    }
+  } else {
+    const start = new Date(minTime);
+    const firstMonth = start.getUTCFullYear() * 12 + start.getUTCMonth() + 1;
+    const end = new Date(maxTime);
+    const endMonth = end.getUTCFullYear() * 12 + end.getUTCMonth();
+    const monthCount = Math.max(1, endMonth - firstMonth + 1);
+    const interval = years > 1.3 ? 3 : years > 0.75 ? 2 : Math.max(1, Math.ceil(monthCount / 6));
+    let monthIndex = Math.ceil(firstMonth / interval) * interval;
+    while (monthIndex < endMonth) {
+      const tickTime = Date.UTC(Math.floor(monthIndex / 12), monthIndex % 12, 1);
+      if (tickTime > minTime && tickTime < maxTime) {
+        ticks.push({ time: tickTime, label: formatAxisDate(tickTime, true), anchor: "middle" });
+      }
+      monthIndex += interval;
+    }
+  }
+  ticks.push({ time: maxTime, label: formatAxisDate(maxTime, years <= 8), anchor: "end" });
+  return ticks;
+}
+
+function interpolatedValue(points, targetTime) {
+  if (!points.length) return 0;
+  const index = pointAtOrBefore(points, targetTime);
+  if (index < 0) return points[0].value;
+  const before = points[index];
+  const after = points[index + 1];
+  if (!after) return before.value;
+  const beforeTime = periodTime(before.period, before.precision);
+  const afterTime = periodTime(after.period, after.precision);
+  const fraction = (targetTime - beforeTime) / Math.max(afterTime - beforeTime, 1);
+  return before.value + (after.value - before.value) * fraction;
+}
+
+function pointsInRange(points, minTime, maxTime) {
+  if (!points.length) return [];
+  const seriesStart = periodTime(points[0].period, points[0].precision);
+  const seriesEnd = periodTime(points.at(-1).period, points.at(-1).precision);
+  if (maxTime < seriesStart || minTime > seriesEnd) return [];
+  const rangeStart = Math.max(minTime, seriesStart);
+  const rangeEnd = Math.min(maxTime, seriesEnd);
+  const inside = points
+    .filter((point) => {
+      const time = periodTime(point.period, point.precision);
+      return time > rangeStart && time < rangeEnd;
+    })
+    .map((point) => ({ time: periodTime(point.period, point.precision), value: point.value }));
+  return [
+    { time: rangeStart, value: interpolatedValue(points, rangeStart) },
+    ...inside,
+    { time: rangeEnd, value: interpolatedValue(points, rangeEnd) },
+  ];
+}
+
+function renderRangeNavigator(svgId, series, domain, selectedDates, range) {
+  const svg = document.getElementById(`${svgId}-overview`);
+  const label = document.getElementById(`${svgId}-range-label`);
+  const control = document.querySelector(`[data-chart-range-control="${svgId}"]`);
+  if (!svg || !control) return;
+  svg.replaceChildren();
+
+  const width = 1000;
+  const height = 72;
+  const left = 76;
+  const right = width - 20;
+  const top = 6;
+  const bottom = height - 7;
+  const plotWidth = right - left;
+  const plotHeight = bottom - top;
+  const x = (time) => left + ((time - domain.min) / Math.max(domain.max - domain.min, 1)) * plotWidth;
+  const allValues = [...series.entries()].flatMap(([, points]) => points.map((point) => point.value));
+  const scale = niceScale(Math.max(...allValues, 0.00001));
+  const y = (value) => bottom - (value / scale.top) * plotHeight;
+
+  for (const tariff of tariffOrder) {
+    const points = changedPoints(series.get(tariff) || []);
+    if (!points.length) continue;
+    const color = getComputedStyle(root).getPropertyValue(paletteKeys[tariff]).trim();
+    const path = points.map((point, index) => {
+      const command = index === 0 ? "M" : "L";
+      return `${command} ${x(periodTime(point.period, point.precision))} ${y(point.value)}`;
+    }).join(" ");
+    svg.append(createSvgElement("path", {
+      class: "overview-line",
+      d: path,
+      style: `--series-color: ${color}`,
+    }));
+  }
+
+  const selectedLeft = x(selectedDates.min);
+  const selectedRight = x(selectedDates.max);
+  svg.append(
+    createSvgElement("rect", { class: "overview-mask", x: left, y: 0, width: Math.max(selectedLeft - left, 0), height }),
+    createSvgElement("rect", { class: "overview-mask", x: selectedRight, y: 0, width: Math.max(right - selectedRight, 0), height }),
+    createSvgElement("rect", { class: "overview-window", x: selectedLeft, y: 1, width: Math.max(selectedRight - selectedLeft, 1), height: height - 2 }),
+  );
+
+  control.style.setProperty("--range-start", `${range.start / rangeSliderMax * 100}%`);
+  control.style.setProperty("--range-end", `${range.end / rangeSliderMax * 100}%`);
+  for (const input of control.querySelectorAll("input[type=range]")) {
+    input.value = String(range[input.dataset.rangeHandle]);
+  }
+  if (label) label.textContent = `${formatRangeDate(selectedDates.min)} – ${formatRangeDate(selectedDates.max)}`;
+  const reset = document.querySelector(`[data-range-reset="${svgId}"]`);
+  if (reset) reset.disabled = range.start === 0 && range.end === rangeSliderMax;
 }
 
 function renderLegend(targetId) {
@@ -502,10 +656,12 @@ function axisVariableLabel(value) {
 function renderChart(svgId, legendId, series, unit, descriptionKey, valueFormatter) {
   const svg = document.getElementById(svgId);
   const copy = currentMessages();
-  const { min, max } = getChartDates(series);
+  const domain = getChartDates(series);
+  const range = chartRange(svgId);
+  const { min, max } = selectedChartDates(domain, range);
   const allValues = [...series.entries()]
     .filter(([tariff]) => visibleTariffs.has(tariff))
-    .flatMap(([, points]) => points.map((point) => point.value));
+    .flatMap(([, points]) => pointsInRange(changedPoints(points), min, max).map((point) => point.value));
   const chartTitle = language === "es"
     ? (unit === "€/kWh" ? "Evolución del término variable" : "Evolución del término fijo")
     : (unit === "€/kWh" ? "Variable charge over time" : "Fixed charge over time");
@@ -545,11 +701,11 @@ function renderChart(svgId, legendId, series, unit, descriptionKey, valueFormatt
     createSvgElement("text", { class: "axis-title", x: plotLeft, y: 13 }, unit),
   );
 
-  for (const year of yearTicks(min, max)) {
-    const tickX = x(Date.UTC(year, 0, 1));
+  for (const tick of chartTimeTicks(min, max)) {
+    const tickX = x(tick.time);
     gridGroup.append(
       createSvgElement("line", { class: "grid-line", x1: tickX, x2: tickX, y1: plotBottom, y2: plotBottom + 5 }),
-      createSvgElement("text", { class: "axis-label", x: tickX, y: plotBottom + 25, "text-anchor": "middle" }, String(year)),
+      createSvgElement("text", { class: "axis-label", x: tickX, y: plotBottom + 25, "text-anchor": tick.anchor }, tick.label),
     );
   }
   svg.append(gridGroup);
@@ -558,14 +714,10 @@ function renderChart(svgId, legendId, series, unit, descriptionKey, valueFormatt
     if (!visibleTariffs.has(tariff)) continue;
     const points = changedPoints(series.get(tariff) || []);
     if (!points.length) continue;
+    const plotPoints = pointsInRange(points, min, max);
     const colorName = paletteKeys[tariff];
     const color = getComputedStyle(root).getPropertyValue(colorName).trim();
-    const pathParts = [`M ${x(periodTime(points[0].period, points[0].precision))} ${y(points[0].value)}`];
-    for (let index = 1; index < points.length; index += 1) {
-      const point = points[index];
-      const pointX = x(periodTime(point.period, point.precision));
-      pathParts.push(`H ${pointX}`, `V ${y(point.value)}`);
-    }
+    const pathParts = plotPoints.map((point, index) => `${index === 0 ? "M" : "L"} ${x(point.time)} ${y(point.value)}`);
     const path = createSvgElement("path", {
       class: "series-line",
       d: pathParts.join(" "),
@@ -576,10 +728,12 @@ function renderChart(svgId, legendId, series, unit, descriptionKey, valueFormatt
 
     const pointGroup = createSvgElement("g");
     for (const point of points) {
+      const pointTime = periodTime(point.period, point.precision);
+      if (pointTime < min || pointTime > max) continue;
       const pointDate = formatPeriod(point.period, point.precision, point.precision === "day");
       const valueText = valueFormatter(point.value);
       const ariaLabel = copy.chartPointLabel(tariff, pointDate);
-      const cx = x(periodTime(point.period, point.precision));
+      const cx = x(pointTime);
       const cy = y(point.value);
       const hitTarget = createSvgElement("circle", {
         class: "series-hit-target",
@@ -592,7 +746,6 @@ function renderChart(svgId, legendId, series, unit, descriptionKey, valueFormatt
         "aria-describedby": "chart-tooltip",
         style: `--series-color: ${color}`,
       });
-      const pointTime = periodTime(point.period, point.precision);
       const showOnFocus = () => {
         const bounds = hitTarget.getBoundingClientRect();
         updateChartHover({
@@ -661,7 +814,26 @@ function renderChart(svgId, legendId, series, unit, descriptionKey, valueFormatt
     });
   };
   svg.onpointerleave = hideChartTooltip;
+  renderRangeNavigator(svgId, series, domain, { min, max }, range);
   renderLegend(legendId);
+}
+
+function handleChartRangeInput(event) {
+  const svgId = event.currentTarget.dataset.chartRange;
+  const range = { ...chartRange(svgId) };
+  const value = Number(event.currentTarget.value);
+  if (event.currentTarget.dataset.rangeHandle === "start") {
+    range.start = Math.min(value, range.end - minimumRangeSpan);
+  } else {
+    range.end = Math.max(value, range.start + minimumRangeSpan);
+  }
+  chartRanges.set(svgId, range);
+  renderCharts();
+}
+
+function resetChartRange(event) {
+  chartRanges.set(event.currentTarget.dataset.rangeReset, { start: 0, end: rangeSliderMax });
+  renderCharts();
 }
 
 function renderCharts() {
@@ -692,6 +864,12 @@ async function loadData() {
 
 document.querySelectorAll("[data-language]").forEach((button) => {
   button.addEventListener("click", () => setLanguage(button.dataset.language));
+});
+document.querySelectorAll("[data-chart-range]").forEach((input) => {
+  input.addEventListener("input", handleChartRangeInput);
+});
+document.querySelectorAll("[data-range-reset]").forEach((button) => {
+  button.addEventListener("click", resetChartRange);
 });
 
 applyLanguage();

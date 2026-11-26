@@ -149,9 +149,22 @@
                 <span class="unit-pill">€/kWh</span>
               </div>
               <div id="variable-legend" class="legend" role="group" aria-label="Mostrar tarifas" data-i18n-aria="legendLabel"></div>
+              <div class="chart-range-summary">
+                <span data-i18n="selectedRangeLabel">Periodo visible</span>
+                <strong id="variable-chart-range-label" aria-live="polite"></strong>
+                <button type="button" class="range-reset" data-range-reset="variable-chart" data-i18n="fullRange">Histórico completo</button>
+              </div>
               <svg id="variable-chart" class="price-chart" viewBox="0 0 1000 380" role="img" aria-label="Evolución del término variable" aria-describedby="variable-chart-description">
-                <desc id="variable-chart-description">Gráfico de escalones con la evolución del término variable de las tarifas TUR.</desc>
+                <desc id="variable-chart-description">Gráfico lineal con la evolución del término variable de las tarifas TUR.</desc>
               </svg>
+              <div class="chart-navigator" role="group" aria-label="Selector del rango del gráfico" data-i18n-aria="rangeNavigatorLabel">
+                <svg id="variable-chart-overview" class="chart-overview" viewBox="0 0 1000 72" aria-hidden="true"></svg>
+                <div class="range-control" data-chart-range-control="variable-chart">
+                  <div class="range-track"><span class="range-window"></span></div>
+                  <input type="range" min="0" max="1000" step="1" value="0" data-chart-range="variable-chart" data-range-handle="start" data-i18n-aria="rangeStartLabel" aria-label="Inicio del periodo visible" />
+                  <input type="range" min="0" max="1000" step="1" value="1000" data-chart-range="variable-chart" data-range-handle="end" data-i18n-aria="rangeEndLabel" aria-label="Fin del periodo visible" />
+                </div>
+              </div>
               <p class="chart-footnote" data-i18n="variableFootnote">El término variable se expresa por kilovatio hora.</p>
             </article>
 
@@ -164,9 +177,22 @@
                 <span class="unit-pill" data-i18n="fixedUnit">€/mes</span>
               </div>
               <div id="fixed-legend" class="legend" role="group" aria-label="Mostrar tarifas" data-i18n-aria="legendLabel"></div>
+              <div class="chart-range-summary">
+                <span data-i18n="selectedRangeLabel">Periodo visible</span>
+                <strong id="fixed-chart-range-label" aria-live="polite"></strong>
+                <button type="button" class="range-reset" data-range-reset="fixed-chart" data-i18n="fullRange">Histórico completo</button>
+              </div>
               <svg id="fixed-chart" class="price-chart" viewBox="0 0 1000 380" role="img" aria-label="Evolución del término fijo" aria-describedby="fixed-chart-description">
-                <desc id="fixed-chart-description">Gráfico de escalones con la evolución del término fijo de las tarifas TUR.</desc>
+                <desc id="fixed-chart-description">Gráfico lineal con la evolución del término fijo de las tarifas TUR.</desc>
               </svg>
+              <div class="chart-navigator" role="group" aria-label="Selector del rango del gráfico" data-i18n-aria="rangeNavigatorLabel">
+                <svg id="fixed-chart-overview" class="chart-overview" viewBox="0 0 1000 72" aria-hidden="true"></svg>
+                <div class="range-control" data-chart-range-control="fixed-chart">
+                  <div class="range-track"><span class="range-window"></span></div>
+                  <input type="range" min="0" max="1000" step="1" value="0" data-chart-range="fixed-chart" data-range-handle="start" data-i18n-aria="rangeStartLabel" aria-label="Inicio del periodo visible" />
+                  <input type="range" min="0" max="1000" step="1" value="1000" data-chart-range="fixed-chart" data-range-handle="end" data-i18n-aria="rangeEndLabel" aria-label="Fin del periodo visible" />
+                </div>
+              </div>
               <p class="chart-footnote" data-i18n="fixedFootnote">El término fijo se expresa por cliente y mes.</p>
             </article>
           </div>
