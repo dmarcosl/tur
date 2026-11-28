@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 from decimal import Decimal
 from pathlib import Path
 
@@ -13,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CNMC_FILE = ROOT / "ds_1607_1.csv"
 HISTORY_FILE = ROOT / "tur_prices.csv"
 OUTPUT_FILE = ROOT / "data" / "tur-prices.json"
-TARIFF_ORDER = {"TUR.1": 1, "TUR.2": 2, "TUR.3": 3}
+TARIFF_ORDER = {f"TUR.{index}": index for index in range(1, 12)}
 CNMC_ID = "CNMC_DS_1607_1"
 
 
@@ -31,7 +32,8 @@ def read_cnmc() -> dict[tuple[str, str], tuple[Decimal, Decimal]]:
         reader = csv.DictReader(source, delimiter=";")
         for row in reader:
             label = row["Tipo de Tarifa de último recurso (TUR)"]
-            tariff = next((name for name in TARIFF_ORDER if label.startswith(name)), None)
+            match = re.match(r"^(TUR\.\d+)(?:\D|$)", label)
+            tariff = match.group(1) if match and match.group(1) in TARIFF_ORDER else None
             if tariff is None:
                 continue
 

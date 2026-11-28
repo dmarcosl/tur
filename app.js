@@ -5,16 +5,16 @@ const messages = {
     systemTheme: "Tema del sistema",
     eyebrow: "Gas natural · tarifa regulada",
     title: 'El precio de la TUR,<br /><span>claro y al día.</span>',
-    description: "Los términos fijo y variable de TUR.1, TUR.2 y TUR.3, con su fuente oficial y toda su evolución.",
+    description: "Consulta las tarifas TUR vigentes, sus fuentes oficiales y la evolución histórica de sus precios.",
     unitNoteLabel: "Precios publicados",
     unitNoteValue: "Antes de impuestos",
     unitNoteDetail: "No incluye el cálculo de una factura individual.",
     currentKicker: "EN VIGOR",
     currentTitle: "Precios actuales",
-    currentAside: "Una tarjeta por tramo de consumo",
+    currentAside: "TUR.1–3 · tramos de menor consumo",
     historyKicker: "2009 — ACTUALIDAD",
     historyTitle: "Cómo ha cambiado la TUR",
-    historyAside: "Tres tarifas, dos componentes",
+    historyAside: "TUR.1–11 · términos fijo y variable",
     chartFirstLabel: "ENERGÍA",
     chartSecondLabel: "CUOTA",
     variableTitle: "Término variable",
@@ -23,7 +23,7 @@ const messages = {
     variableFootnote: "El término variable se expresa por kilovatio hora.",
     fixedFootnote: "El término fijo se expresa por cliente y mes.",
     chartInteractionHint: "Arrastra el minimapa para elegir fechas, mueve la selección para recorrer el histórico y usa el cursor para comparar las tarifas.",
-    historyNote: "La serie de la CNMC es mensual hasta septiembre de 2021. TUR.3 aparece desde octubre de 2021. Las líneas conectan los valores de cada revisión; la trayectoria entre puntos es orientativa.",
+    historyNote: "La serie mensual de la CNMC llega a septiembre de 2021 para TUR.1 y TUR.2; TUR.3 comienza en octubre de 2021 y TUR.4–11, en julio de 2024. Las líneas conectan los valores de cada revisión; la trayectoria entre puntos es orientativa.",
     selectedRangeLabel: "Periodo visible",
     fullRange: "Histórico completo",
     rangeStartLabel: "Inicio del periodo visible",
@@ -35,12 +35,13 @@ const messages = {
     cnmcLicenseLink: "licencia CC BY-SA 4.0",
     boeAttribution: "Desde octubre de 2021: resoluciones del BOE; cada precio enlaza a su publicación oficial.",
     footerCredit: "Creado con IA · Mantenimiento asistido por agentes",
-    footerDisclaimer: "TUR.1–3 · Importes antes de impuestos · No es una estimación de factura",
+    footerDisclaimer: "Tarifas TUR · Importes antes de impuestos · No es una estimación de factura",
     legendLabel: "Mostrar u ocultar tarifas en los gráficos",
     fixedMetric: "Fijo",
     variableMetric: "Variable",
     effectiveFrom: "Vigente desde",
     officialSource: "Ver fuente oficial",
+    moreTariffs: "Ver TUR.4–11 · consumos superiores a 50.000 kWh/año",
     changeVsPrevious: "vs. anterior",
     firstRevision: "Primera revisión",
     noData: "Sin dato",
@@ -48,8 +49,16 @@ const messages = {
     bandTUR1: "Hasta 5.000 kWh/año",
     bandTUR2: "Más de 5.000 y hasta 15.000 kWh/año",
     bandTUR3: "Más de 15.000 y hasta 50.000 kWh/año",
-    chartVariableDescription: "Evolución histórica del precio variable de TUR.1, TUR.2 y TUR.3. La serie de TUR.3 comienza en octubre de 2021.",
-    chartFixedDescription: "Evolución histórica del precio fijo de TUR.1, TUR.2 y TUR.3. La serie de TUR.3 comienza en octubre de 2021.",
+    bandTUR4: "Más de 50.000 y hasta 300.000 kWh/año",
+    bandTUR5: "Más de 300.000 y hasta 1.500.000 kWh/año",
+    bandTUR6: "Más de 1.500.000 y hasta 5.000.000 kWh/año",
+    bandTUR7: "Más de 5.000.000 y hasta 15.000.000 kWh/año",
+    bandTUR8: "Más de 15.000.000 y hasta 50.000.000 kWh/año",
+    bandTUR9: "Más de 50.000.000 y hasta 150.000.000 kWh/año",
+    bandTUR10: "Más de 150.000.000 y hasta 500.000.000 kWh/año",
+    bandTUR11: "Más de 500.000.000 kWh/año",
+    chartVariableDescription: "Evolución histórica del precio variable de las tarifas TUR. TUR.3 comienza en octubre de 2021 y TUR.4–11, en julio de 2024.",
+    chartFixedDescription: "Evolución histórica del precio fijo de las tarifas TUR. TUR.3 comienza en octubre de 2021 y TUR.4–11, en julio de 2024.",
     chartNoSeries: "Activa una tarifa en la leyenda para mostrarla.",
     dataError: "No se han podido cargar los precios. Vuelve a intentarlo más tarde.",
     chartPointLabel: (tariff, date) => `${tariff}, ${date}`,
@@ -60,16 +69,16 @@ const messages = {
     systemTheme: "System theme",
     eyebrow: "Natural gas · regulated tariff",
     title: 'The TUR price,<br /><span>clear and up to date.</span>',
-    description: "Fixed and variable charges for TUR.1, TUR.2 and TUR.3, with the official source and full history.",
+    description: "Explore current TUR tariffs, their official sources and historical price changes.",
     unitNoteLabel: "Published prices",
     unitNoteValue: "Before tax",
     unitNoteDetail: "Does not calculate an individual bill.",
     currentKicker: "IN EFFECT",
     currentTitle: "Current prices",
-    currentAside: "One card for each consumption band",
+    currentAside: "TUR.1–3 · lower consumption bands",
     historyKicker: "2009 — TODAY",
     historyTitle: "How the TUR has changed",
-    historyAside: "Three tariffs, two charges",
+    historyAside: "TUR.1–11 · fixed and variable charges",
     chartFirstLabel: "ENERGY",
     chartSecondLabel: "STANDING CHARGE",
     variableTitle: "Variable charge",
@@ -78,7 +87,7 @@ const messages = {
     variableFootnote: "The variable charge is shown per kilowatt hour.",
     fixedFootnote: "The fixed charge is shown per customer and month.",
     chartInteractionHint: "Drag the minimap to choose dates, move the selection to pan through history, and hover over the chart to compare tariffs.",
-    historyNote: "The CNMC series is monthly through September 2021. TUR.3 starts in October 2021. Lines connect values at each revision; the path between points is illustrative.",
+    historyNote: "The CNMC monthly series covers TUR.1 and TUR.2 through September 2021; TUR.3 starts in October 2021 and TUR.4–11 in July 2024. Lines connect values at each revision; the path between points is illustrative.",
     selectedRangeLabel: "Visible period",
     fullRange: "Full history",
     rangeStartLabel: "Visible period start",
@@ -90,12 +99,13 @@ const messages = {
     cnmcLicenseLink: "CC BY-SA 4.0 license",
     boeAttribution: "From October 2021: BOE resolutions; each price links to its official publication.",
     footerCredit: "Built with AI · Maintained with agent assistance",
-    footerDisclaimer: "TUR.1–3 · Prices before tax · Not an individual bill estimate",
+    footerDisclaimer: "TUR tariffs · Prices before tax · Not an individual bill estimate",
     legendLabel: "Show or hide tariffs in the charts",
     fixedMetric: "Fixed",
     variableMetric: "Variable",
     effectiveFrom: "In effect from",
     officialSource: "View official source",
+    moreTariffs: "Show TUR.4–11 · consumption over 50,000 kWh/year",
     changeVsPrevious: "vs. prev.",
     firstRevision: "First revision",
     noData: "No data",
@@ -103,21 +113,31 @@ const messages = {
     bandTUR1: "Up to 5,000 kWh/year",
     bandTUR2: "More than 5,000 and up to 15,000 kWh/year",
     bandTUR3: "More than 15,000 and up to 50,000 kWh/year",
-    chartVariableDescription: "Historical variable price for TUR.1, TUR.2 and TUR.3. The TUR.3 series starts in October 2021.",
-    chartFixedDescription: "Historical fixed price for TUR.1, TUR.2 and TUR.3. The TUR.3 series starts in October 2021.",
+    bandTUR4: "More than 50,000 and up to 300,000 kWh/year",
+    bandTUR5: "More than 300,000 and up to 1,500,000 kWh/year",
+    bandTUR6: "More than 1,500,000 and up to 5,000,000 kWh/year",
+    bandTUR7: "More than 5,000,000 and up to 15,000,000 kWh/year",
+    bandTUR8: "More than 15,000,000 and up to 50,000,000 kWh/year",
+    bandTUR9: "More than 50,000,000 and up to 150,000,000 kWh/year",
+    bandTUR10: "More than 150,000,000 and up to 500,000,000 kWh/year",
+    bandTUR11: "More than 500,000,000 kWh/year",
+    chartVariableDescription: "Historical variable prices for TUR tariffs. TUR.3 starts in October 2021 and TUR.4–11 in July 2024.",
+    chartFixedDescription: "Historical fixed prices for TUR tariffs. TUR.3 starts in October 2021 and TUR.4–11 in July 2024.",
     chartNoSeries: "Turn on a tariff in the legend to show it.",
     dataError: "Prices could not be loaded. Please try again later.",
     chartPointLabel: (tariff, date) => `${tariff}, ${date}`,
   },
 };
 
-const tariffOrder = ["TUR.1", "TUR.2", "TUR.3"];
-const paletteKeys = { "TUR.1": "--series-1", "TUR.2": "--series-2", "TUR.3": "--series-3" };
+const tariffOrder = Array.from({ length: 11 }, (_, index) => `TUR.${index + 1}`);
+const primaryTariffs = tariffOrder.slice(0, 3);
+const additionalTariffs = tariffOrder.slice(3);
+const paletteKeys = Object.fromEntries(tariffOrder.map((tariff, index) => [tariff, `--series-${index + 1}`]));
 const root = document.documentElement;
 const numberFormatters = new Map();
 let language = getInitialLanguage();
 let dataset;
-let visibleTariffs = new Set(tariffOrder);
+let visibleTariffs = new Set(primaryTariffs);
 const chartRanges = new Map();
 const rangeSliderMax = 1000;
 const minimumRangeSpan = 8;
@@ -245,7 +265,7 @@ function renderCards() {
   const copy = currentMessages();
   cards.replaceChildren();
 
-  for (const tariff of tariffOrder) {
+  for (const tariff of primaryTariffs) {
     const history = histories.get(tariff) || [];
     const item = history.at(-1);
     if (!item) continue;
@@ -279,6 +299,41 @@ function renderCards() {
     cards.append(card);
   }
   cards.setAttribute("aria-busy", "false");
+  renderAdditionalTariffs(histories, copy);
+}
+
+function renderAdditionalTariffs(histories, copy) {
+  const list = document.getElementById("other-tariff-list");
+  list.replaceChildren();
+
+  for (const tariff of additionalTariffs) {
+    const history = histories.get(tariff) || [];
+    const item = history.at(-1);
+    if (!item) continue;
+
+    const row = document.createElement("article");
+    row.className = "other-tariff-row";
+    row.innerHTML = `
+      <div class="other-tariff-heading" style="--series-color: var(${paletteKeys[tariff]})">
+        <strong>${tariff}</strong>
+        <span>${getTariffLabel(tariff)}</span>
+      </div>
+      <div class="other-tariff-metric">
+        <span>${copy.variableMetric}</span>
+        <strong>${formatVariable(item.variableCentKwh)}</strong>
+      </div>
+      <div class="other-tariff-metric">
+        <span>${copy.fixedMetric}</span>
+        <strong>${formatFixed(item.fixedEurMonth)}</strong>
+      </div>
+      <div class="other-tariff-source">
+        <span>${copy.effectiveFrom} ${formatPeriod(item.period, item.precision, true)}</span>
+        <a href="${escapeAttribute(item.sourceUrl)}" target="_blank" rel="noopener noreferrer">${copy.officialSource}</a>
+      </div>
+      ${item.noticeCode === "temporary-calculation" ? `<p class="other-tariff-note">${copy.temporaryMeasure}</p>` : ""}
+    `;
+    list.append(row);
+  }
 }
 
 function escapeAttribute(value) {
@@ -409,20 +464,20 @@ function updateChartHover({ svg, svgId, series, valueFormatter, xScale, yScale, 
   const nearest = nearestPeriod(periods, targetTime);
   if (!nearest) return;
   const date = formatPeriod(nearest.period, nearest.precision, nearest.precision === "day");
-  const rows = tariffOrder.map((tariff) => {
+  const rows = tariffOrder.filter((tariff) => visibleTariffs.has(tariff)).flatMap((tariff) => {
     const points = series.get(tariff) || [];
     const index = pointAtOrBefore(points, nearest.time);
-    if (index < 0) return { tariff, value: currentMessages().noData, changeText: currentMessages().noData };
+    if (index < 0) return [];
     const point = points[index];
     const previous = previousDistinctValue(points, index);
     const changePercent = previous ? percentageChange(point.value, previous.value) : null;
     const change = formatChange(changePercent);
-    return {
+    return [{
       tariff,
       value: valueFormatter(point.value),
       changeText: change.text,
       changeDirection: change.direction,
-    };
+    }];
   });
   const markerX = xScale(nearest.time);
   const cursor = svg.querySelector(".chart-crosshair");

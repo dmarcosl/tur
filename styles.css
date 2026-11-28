@@ -13,6 +13,14 @@
   --series-1: #66dcb9;
   --series-2: #9bbdff;
   --series-3: #f1bd70;
+  --series-4: #b594f5;
+  --series-5: #f08ca6;
+  --series-6: #c3d962;
+  --series-7: #64c8eb;
+  --series-8: #ff826e;
+  --series-9: #94d48a;
+  --series-10: #e48bd2;
+  --series-11: #9fd9cd;
   --trend-up: #f07d72;
   --trend-down: #52d59a;
   --grid: rgba(211, 224, 215, 0.12);
@@ -37,6 +45,14 @@
   --series-1: #087e62;
   --series-2: #416fc1;
   --series-3: #9a620c;
+  --series-4: #6d46b2;
+  --series-5: #b73f67;
+  --series-6: #667f00;
+  --series-7: #087f9e;
+  --series-8: #be4637;
+  --series-9: #3d7f37;
+  --series-10: #a83f91;
+  --series-11: #4c7f7a;
   --trend-up: #b43e35;
   --trend-down: #087e62;
   --grid: rgba(31, 54, 44, 0.13);
@@ -351,6 +367,117 @@ h1 span {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 17px;
   margin-top: 20px;
+}
+
+.other-tariffs {
+  margin-top: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.other-tariffs summary {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 620;
+  list-style: none;
+}
+
+.other-tariffs summary::-webkit-details-marker {
+  display: none;
+}
+
+.other-tariffs summary::after {
+  color: var(--accent);
+  content: "+";
+  font-size: 18px;
+  line-height: 1;
+}
+
+.other-tariffs[open] summary::after {
+  content: "−";
+}
+
+.other-tariffs summary:hover,
+.other-tariffs summary:focus-visible {
+  color: var(--text);
+}
+
+.other-tariff-list {
+  border-top: 1px solid var(--border);
+}
+
+.other-tariff-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) repeat(2, minmax(0, 1fr)) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+}
+
+.other-tariff-row > * {
+  min-width: 0;
+}
+
+.other-tariff-row + .other-tariff-row {
+  border-top: 1px solid var(--border);
+}
+
+.other-tariff-heading,
+.other-tariff-metric,
+.other-tariff-source {
+  display: grid;
+  gap: 3px;
+}
+
+.other-tariff-heading strong {
+  color: var(--series-color);
+  font-size: 13px;
+  font-weight: 730;
+}
+
+.other-tariff-heading span,
+.other-tariff-metric > span,
+.other-tariff-source > span {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.other-tariff-metric strong {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.other-tariff-source a {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 660;
+  text-decoration: none;
+}
+
+.other-tariff-source a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.other-tariff-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
 }
 
 .price-card,
@@ -1094,6 +1221,17 @@ h1 span {
     grid-template-columns: 1fr;
     gap: 10px;
     margin-top: 15px;
+  }
+
+  .other-tariff-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .other-tariff-heading,
+  .other-tariff-source {
+    grid-column: 1 / -1;
   }
 
   .price-card {

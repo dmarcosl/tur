@@ -1,12 +1,12 @@
 # Precios de la TUR de gas
 
-Dashboard estático en español e inglés para consultar los términos fijo y variable de TUR.1, TUR.2 y TUR.3, y su evolución histórica. Incluye gráficos interactivos, enlaces a las fuentes oficiales para los precios vigentes y modo claro/oscuro según la preferencia del sistema.
+Dashboard estático en español e inglés para consultar los precios TUR vigentes y su evolución histórica. Muestra TUR.1–3 en tarjetas principales, TUR.4–11 en un desplegable compacto y permite activar estas últimas series en los gráficos. Incluye enlaces a las fuentes oficiales y modo claro/oscuro según la preferencia del sistema.
 
 La aplicación se publica en [dmarcosl.github.io/tur](https://dmarcosl.github.io/tur/). El JSON histórico forma parte del sitio y será descargable públicamente; los CSV de origen no se incluyen.
 
 ## Datos
 
-`data/tur-prices.json` contiene 369 observaciones: la serie mensual de la CNMC hasta septiembre de 2021 y resoluciones del BOE desde octubre de 2021. Cada registro conserva su fecha de vigencia, precisión, fuente y estado de verificación. Los importes son antes de impuestos y el histórico presentado está limitado a TUR.1–TUR.3.
+`data/tur-prices.json` contiene 449 observaciones: la serie mensual de la CNMC para TUR.1–2 hasta septiembre de 2021, resoluciones del BOE para TUR.1–3 desde octubre de 2021 y 80 registros de TUR.4–11 desde el 1 de julio de 2024. Estos últimos corresponden a diez revisiones trimestrales publicadas entre julio de 2024 y octubre de 2026. Cada registro conserva su fecha de vigencia, tramo de consumo, fuente oficial y estado de verificación. Los importes son antes de impuestos. La resolución del [1 de julio de 2024](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-13105) contiene el primer conjunto de TUR.4–11; las observaciones posteriores enlazan cada resolución desde su propio registro.
 
 La resolución vigente desde el 1 de octubre de 2026 aplica medidas temporales aprobadas en el Real Decreto-ley 25/2026. Los valores están cotejados con la resolución publicada en el BOE, no son una estimación propia.
 

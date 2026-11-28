@@ -8,19 +8,19 @@
     <meta name="theme-color" content="#f0f3ef" media="(prefers-color-scheme: light)" />
     <meta
       name="description"
-      content="Consulta los precios vigentes de la tarifa TUR de gas natural y su histórico desde 2009, con enlaces a las fuentes oficiales de la CNMC y el BOE."
+      content="Consulta las tarifas TUR de gas natural, sus precios vigentes y su evolución histórica, con fuentes oficiales de la CNMC y el BOE."
     />
     <meta name="robots" content="index,follow" />
     <link rel="canonical" href="https://dmarcosl.github.io/tur/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://dmarcosl.github.io/tur/" />
     <meta property="og:title" content="Precios de la TUR de gas natural · dmarcosl.github.io/tur" />
-    <meta property="og:description" content="Precios vigentes e histórico desde 2009, con fuentes oficiales de la CNMC y el BOE." />
+    <meta property="og:description" content="Tarifas TUR de gas natural, precios vigentes y evolución histórica, con fuentes oficiales de la CNMC y el BOE." />
     <meta property="og:locale" content="es_ES" />
     <meta property="og:locale:alternate" content="en_GB" />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="Precios de la TUR de gas natural" />
-    <meta name="twitter:description" content="Precios vigentes e histórico desde 2009, con fuentes oficiales de la CNMC y el BOE." />
+    <meta name="twitter:description" content="Tarifas TUR de gas natural, precios vigentes y evolución histórica, con fuentes oficiales de la CNMC y el BOE." />
     <link rel="sitemap" type="application/xml" href="https://dmarcosl.github.io/tur/sitemap.xml" />
     <script type="application/ld+json">
       {
@@ -31,7 +31,7 @@
             "@id": "https://dmarcosl.github.io/tur/#webpage",
             "url": "https://dmarcosl.github.io/tur/",
             "name": "Precios de la TUR de gas natural",
-            "description": "Precios vigentes e histórico desde 2009, con fuentes oficiales de la CNMC y el BOE.",
+            "description": "Tarifas TUR de gas natural, precios vigentes y evolución histórica, con fuentes oficiales de la CNMC y el BOE.",
             "inLanguage": ["es", "en"],
             "mainEntity": { "@id": "https://dmarcosl.github.io/tur/#dataset" }
           },
@@ -39,7 +39,7 @@
             "@type": "Dataset",
             "@id": "https://dmarcosl.github.io/tur/#dataset",
             "name": "Histórico de precios de la Tarifa de Último Recurso (TUR) de gas natural",
-            "description": "Serie histórica de los términos fijo y variable de TUR.1, TUR.2 y TUR.3 en España. Reúne los datos mensuales de la CNMC hasta septiembre de 2021 y las resoluciones oficiales del BOE desde octubre de 2021. Los importes se muestran antes de impuestos.",
+            "description": "Serie histórica de los términos fijo y variable de las tarifas TUR en España: datos mensuales de TUR.1 y TUR.2 de la CNMC hasta septiembre de 2021, resoluciones del BOE desde octubre de 2021 y tarifas TUR.4–11 desde julio de 2024. Los importes se muestran antes de impuestos.",
             "url": "https://dmarcosl.github.io/tur/",
             "inLanguage": "es",
             "temporalCoverage": "2009-01/2026-10",
@@ -104,7 +104,7 @@
             <p class="eyebrow"><span class="eyebrow-mark"></span><span data-i18n="eyebrow">Gas natural · tarifa regulada</span></p>
             <h1 id="page-title" data-i18n="title">El precio de la TUR,<br /><span>claro y al día.</span></h1>
             <p class="hero-description" data-i18n="description">
-              Los términos fijo y variable de TUR.1, TUR.2 y TUR.3, con su fuente oficial y toda su evolución.
+              Consulta las tarifas TUR vigentes, sus fuentes oficiales y la evolución histórica de sus precios.
             </p>
           </div>
           <div class="hero-aside">
@@ -128,6 +128,10 @@
             <div class="loading-card"></div>
             <div class="loading-card"></div>
           </div>
+          <details class="other-tariffs">
+            <summary data-i18n="moreTariffs">Ver TUR.4–11 · consumos superiores a 50.000 kWh/año</summary>
+            <div id="other-tariff-list" class="other-tariff-list"></div>
+          </details>
         </section>
 
         <section class="history-section" aria-labelledby="history-title">
@@ -136,7 +140,7 @@
               <p class="section-kicker" data-i18n="historyKicker">2009 — ACTUALIDAD</p>
               <h2 id="history-title" data-i18n="historyTitle">Cómo ha cambiado la TUR</h2>
             </div>
-            <p class="section-aside" data-i18n="historyAside">Tres tarifas, dos componentes</p>
+            <p class="section-aside" data-i18n="historyAside">TUR.1–11 · términos fijo y variable</p>
           </div>
 
           <div class="chart-grid">
@@ -200,7 +204,7 @@
         <p><span data-i18n="attribution">Serie histórica adaptada de datos de la CNMC, enero de 2009–septiembre de 2021</span> · <a href="https://catalogodatos.cnmc.es/dataset/ds_1607_1" target="_blank" rel="noopener noreferrer" data-i18n="cnmcSourceLink">fuente CNMC</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer" data-i18n="cnmcLicenseLink">licencia CC BY-SA 4.0</a>.</p>
         <p data-i18n="boeAttribution">Desde octubre de 2021: resoluciones del BOE; cada precio enlaza a su publicación oficial.</p>
         <p class="footer-credit" data-i18n="footerCredit">Creado con IA · Mantenimiento asistido por agentes</p>
-        <p class="footer-disclaimer" data-i18n="footerDisclaimer">TUR.1–3 · Importes antes de impuestos · No es una estimación de factura</p>
+        <p class="footer-disclaimer" data-i18n="footerDisclaimer">Tarifas TUR · Importes antes de impuestos · No es una estimación de factura</p>
       </footer>
     </div>
     <div id="chart-tooltip" class="chart-tooltip" role="tooltip" hidden></div>
