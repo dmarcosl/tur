@@ -117,6 +117,12 @@ def normalized_record(row: dict[str, str]) -> dict[str, object]:
                 "temporal del Real Decreto-ley 25/2026."
             )
             notice_code = "temporary-calculation"
+        elif row["valid_from"] == "2027-01-01":
+            notes = (
+                "Aplicación del límite temporal del Real Decreto-ley 25/2026; "
+                "la resolución publica también la deuda media unitaria acumulada."
+            )
+            notice_code = "temporary-calculation"
 
     if from_cnmc:
         notice_code = None
